@@ -1,0 +1,69 @@
+name: Build Quivi (Windows)
+
+# Builds a ready-to-run Quivi for Windows (with the Mirror horizontally command).
+# Start it from the Actions tab -> "Build Quivi (Windows)" -> "Run workflow".
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller polib
+
+      - name: Compile translations (.po to .mo)
+        shell: python
+        run: |
+          import glob, polib
+          files = glob.glob('localization/*/LC_MESSAGES/*.po')
+          for f in files:
+              polib.pofile(f).save_as_mofile(f[:-3] + '.mo')
+          print('compiled', len(files), 'translation files')
+
+      - name: Provide the Cairo DLL that Quivi needs
+        shell: python
+        run: |
+          import importlib.util, os, shutil
+          wxdir = os.path.dirname(importlib.util.find_spec('wx').origin)
+          src = os.path.join(wxdir, 'libcairo-2.dll')
+          print('looking for', src)
+          assert os.path.exists(src), 'libcairo-2.dll not found inside wxPython'
+          shutil.copy(src, 'cairo.dll')
+          shutil.copy(src, 'libcairo-2.dll')
+          # The build script already bundles cairo.dll; also bundle it under the name wxPython/cairocffi look for.
+          spec = open('quivi.spec', encoding='utf-8', newline='').read()
+          marker = "datas.append(('cairo.dll', '.'))"
+          assert marker in spec, 'unexpected quivi.spec'
+          spec = spec.replace(marker, marker + "\n    datas.append(('libcairo-2.dll', '.'))", 1)
+          open('quivi.spec', 'w', encoding='utf-8', newline='').write(spec)
+          print('quivi.spec updated')
+
+      - name: Build Quivi.exe
+        shell: bash
+        env:
+          PYTHONOPTIMIZE: '1'
+        run: pyinstaller quivi.spec --noconfirm
+
+      - name: Check the result
+        shell: bash
+        run: |
+          ls dist
+          ls dist/Quivi | head -30
+          test -f dist/Quivi/Quivi.exe
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Quivi-with-mirror-windows
+          path: dist/Quivi
