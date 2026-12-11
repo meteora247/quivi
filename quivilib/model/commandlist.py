@@ -166,6 +166,10 @@ class CommandDefinitionList():
                                     __('&Mirror horizontally'), __('Flip the image horizontally (mirror)'),
                                     [(wx.ACCEL_CTRL, ord(__('M')))],
                                     flags=CommandFlags.DISABLEABLE, update_function=control.on_update_image_available_menu_item)
+            yield CommandDefinition(CommandName.FLIP_VERTICAL, cat_name, control.canvas.flip_image_vertical,
+                                    __('Mirror &vertically'), __('Flip the image vertically (upside down)'),
+                                    [(wx.ACCEL_CTRL | wx.ACCEL_SHIFT, ord(__('M')))],
+                                    flags=CommandFlags.DISABLEABLE, update_function=control.on_update_image_available_menu_item)
             yield CommandDefinition(CommandName.FULL_SCREEN, cat_name, control.toggle_fullscreen,
                                     __('&Full screen'), __('Go to/leave full screen mode'),
                                     [(wx.ACCEL_ALT, wx.WXK_RETURN)],
@@ -385,6 +389,7 @@ class MenuDefinitionList():
             CommandName.ROTATE_CLOCKWISE,
             CommandName.ROTATE_COUNTER_CLOCKWISE,
             CommandName.FLIP_HORIZONTAL,
+            CommandName.FLIP_VERTICAL,
             None,
             CommandName.FULL_SCREEN,
             CommandName.SHOW_FILE_LIST,
@@ -451,6 +456,7 @@ class MenuDefinitionList():
             CommandName.ROTATE_CLOCKWISE,        
             CommandName.ROTATE_COUNTER_CLOCKWISE,
             CommandName.FLIP_HORIZONTAL,
+            CommandName.FLIP_VERTICAL,
         ))
         # Context menus
         fit_menu = MenuDefinition(MenuName.FitCtx, empty, (

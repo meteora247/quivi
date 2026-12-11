@@ -116,7 +116,13 @@ class FreeImage(ImageHandlerBase):
             self.height = self.base_height
         
     def _do_flip(self) -> None:
-        self.img = self.img.flip_horizontal()
+        self._flip_pixels(self.img.flip_horizontal())
+
+    def _do_flip_vertical(self) -> None:
+        self._flip_pixels(self.img.flip_vertical())
+
+    def _flip_pixels(self, flipped) -> None:
+        self.img = flipped
         if self.zoomed_bmp:
             self.resize(self.width, self.height)
         elif sys.platform != 'win32' and not self.delay:

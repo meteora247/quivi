@@ -83,6 +83,9 @@ class ImageHandler(Protocol):
     def flip_horizontal(self) -> None:
         """Mirror the displayed image left-to-right (relative to how it is currently shown, i.e. after any rotation). Modifies the local image."""
         pass
+    def flip_vertical(self) -> None:
+        """Mirror the displayed image top-to-bottom (relative to how it is currently shown, i.e. after any rotation). Modifies the local image."""
+        pass
     def rescale(self, width: int, height: int) -> BaseImageProt:
         """Create a new image with the given width/height."""
         pass
@@ -205,6 +208,18 @@ class ImageHandlerBase(ImageHandler):
         self.mirrored = not self.mirrored
         self.rotation = (-self.rotation) % 4
         self._do_flip()
+
+    def _do_flip_vertical(self) -> None:
+        """Mirror the displayed image top-to-bottom. Modifies self.img (if the subclass transforms it)."""
+        #Implemented in subclasses.
+        pass
+
+    def flip_vertical(self) -> None:
+        #A vertical flip is a horizontal flip followed by a 180-degree turn: flip_v == rot(2) . flip_h.
+        #Together with flip_h . rot(r) == rot(-r) . flip_h this gives: flip_v . rot(r) . flip_h^m == rot(2-r) . flip_h^(m+1)
+        self.mirrored = not self.mirrored
+        self.rotation = (2 - self.rotation) % 4
+        self._do_flip_vertical()
 
     def resize(self, width: int, height: int) -> None:
         pass

@@ -213,7 +213,13 @@ class PilImage(ImageHandlerBase):
         self.width, self.height = (self.height, self.width)
 
     def _do_flip(self) -> None:
-        self.img = self.img.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        self._flip_pixels(Image.Transpose.FLIP_LEFT_RIGHT)
+
+    def _do_flip_vertical(self) -> None:
+        self._flip_pixels(Image.Transpose.FLIP_TOP_BOTTOM)
+
+    def _flip_pixels(self, method) -> None:
+        self.img = self.img.transpose(method)
         self.bmp = self._img_to_bmp(self.img)
         if self.zoomed_bmp:
             #The zoomed copy is a mirror image of the old pixels; build it again from the flipped image.
@@ -356,4 +362,6 @@ class AnimatedPilImage(PilImage, AnimatedImage):
     def _do_rotate(self, clockwise: int) -> None:
         pass
     def _do_flip(self) -> None:
+        pass
+    def _do_flip_vertical(self) -> None:
         pass

@@ -160,13 +160,13 @@ class CanvasController(BaseCanvasController):
         Publisher.sendMessage(f'{self.name}.changed')
 
     def zoom_fit_width(self):
-        self.set_zoom_by_fit_type(FitSettings.FitType.WIDTH_IF_LARGER)
+        self.set_zoom_by_fit_type(FitSettings.FitType.WIDTH)
 
     def zoom_fit_height(self):
-        self.set_zoom_by_fit_type(FitSettings.FitType.HEIGHT_IF_LARGER)
+        self.set_zoom_by_fit_type(FitSettings.FitType.HEIGHT)
 
     def zoom_fit_both(self):
-        self.set_zoom_by_fit_type(FitSettings.FitType.WINDOW_IF_LARGER)
+        self.set_zoom_by_fit_type(FitSettings.FitType.WINDOW)
 
     def set_zoom_by_fit_type(self, fit_type, scr_w=-1, save=False):
         #Override to allow saving

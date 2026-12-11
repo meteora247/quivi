@@ -215,10 +215,17 @@ class Image(BaseImageProt):
     
     def flip_horizontal(self):
         """Returns a new, horizontally mirrored image. This image is not modified (it may be shared)."""
+        return self._flipped(self._lib.FlipHorizontal)
+
+    def flip_vertical(self):
+        """Returns a new, vertically mirrored (upside down) image. This image is not modified (it may be shared)."""
+        return self._flipped(self._lib.FlipVertical)
+
+    def _flipped(self, flip_func):
         dib = self._lib.Clone(self._dib)
         if not dib:
             raise RuntimeError('Unable to clone image')
-        if not self._lib.FlipHorizontal(dib):
+        if not flip_func(dib):
             raise RuntimeError('Unable to flip image')
         return self.__class__(dib)
 

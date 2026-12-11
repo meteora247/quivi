@@ -366,6 +366,19 @@ class BaseCanvas(object):
 
         self._sendMessage(f'{self.name}.changed')
 
+    def flip_vertical(self):
+        """Mirror the displayed image top-to-bottom (upside down)."""
+        if not self.img:
+            return
+
+        self.img.flip_vertical()
+
+        #Same as flip_horizontal, for the vertical scroll position.
+        if self.img.height > self.view_height:
+            self._top = self.view_height - self.img.height - self._top
+
+        self._sendMessage(f'{self.name}.changed')
+
     def shutdown_received(self):
         self.shutdown = True
 
