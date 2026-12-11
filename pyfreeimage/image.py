@@ -213,6 +213,15 @@ class Image(BaseImageProt):
             raise RuntimeError('Unable to rescale image')
         return self.__class__(dib)
     
+    def flip_horizontal(self):
+        """Returns a new, horizontally mirrored image. This image is not modified (it may be shared)."""
+        dib = self._lib.Clone(self._dib)
+        if not dib:
+            raise RuntimeError('Unable to clone image')
+        if not self._lib.FlipHorizontal(dib):
+            raise RuntimeError('Unable to flip image')
+        return self.__class__(dib)
+
     def composite(self, use_file_bg = False, app_bg_color = None, bg = None):
         dib = self._lib.Composite(self._dib, use_file_bg, app_bg_color, bg)
         if not dib:

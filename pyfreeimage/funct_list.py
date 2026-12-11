@@ -398,6 +398,7 @@ FUNCTION_LIST = (
     #Rotation and flipping
     ('FreeImage_Rotate',        '@12', CO.COL_1TO32, CO.fi_handle),
     ('FreeImage_RotateEx',      '@48', (CO.COL_8, CO.COL_24, CO.COL_32), CO.fi_handle),
+    ('FreeImage_FlipHorizontal','@4', CO.COL_1TO32, CO.BOOL),
 
     
     #Color manipulation

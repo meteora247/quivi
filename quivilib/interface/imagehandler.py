@@ -80,6 +80,9 @@ class ImageHandler(Protocol):
     def rotate(self, clockwise: int) -> None:
         """Rotate the image in 90 degree increments (clockwise or counter). Modifies the local image."""
         pass
+    def flip_horizontal(self) -> None:
+        """Mirror the displayed image left-to-right (relative to how it is currently shown, i.e. after any rotation). Modifies the local image."""
+        pass
     def rescale(self, width: int, height: int) -> BaseImageProt:
         """Create a new image with the given width/height."""
         pass
@@ -153,6 +156,8 @@ class ImageHandlerBase(ImageHandler):
     bmp: wx.Bitmap
     rotation: int
     """Current rotation, in 90-degree increments. Must be [0,3]."""
+    mirrored: bool = False
+    """True if the image is mirrored. The displayed image is the source mirrored left-to-right first, then rotated by `rotation`."""
     _original_width: int
     "Width of the originally loaded image, without modification"
     _original_height: int
@@ -188,6 +193,18 @@ class ImageHandlerBase(ImageHandler):
         self.rotation += (1 if clockwise else -1)
         self.rotation %= 4
         self._do_rotate(clockwise)
+
+    def _do_flip(self) -> None:
+        """Mirror the displayed image left-to-right. Modifies self.img (if the subclass transforms it)."""
+        #Implemented in subclasses.
+        pass
+
+    def flip_horizontal(self) -> None:
+        #A flip of the displayed image happens *after* the rotation. Since flip . rot(r) == rot(-r) . flip,
+        #the state stays in the canonical form (mirror first, then rotate) by negating the rotation.
+        self.mirrored = not self.mirrored
+        self.rotation = (-self.rotation) % 4
+        self._do_flip()
 
     def resize(self, width: int, height: int) -> None:
         pass

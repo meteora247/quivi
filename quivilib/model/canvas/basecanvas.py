@@ -351,6 +351,21 @@ class BaseCanvas(object):
 
         self._sendMessage(f'{self.name}.changed')
 
+    def flip_horizontal(self):
+        """Mirror the displayed image left-to-right."""
+        if not self.img:
+            return
+
+        self.img.flip_horizontal()
+
+        #The image keeps its size, so only the horizontal position can change.
+        #If the image is wider than the view, mirror the scroll position around the view center
+        #so whatever was in the middle of the screen stays there. If it fits, it stays centered.
+        if self.img.width > self.view_width:
+            self._left = self.view_width - self.img.width - self._left
+
+        self._sendMessage(f'{self.name}.changed')
+
     def shutdown_received(self):
         self.shutdown = True
 

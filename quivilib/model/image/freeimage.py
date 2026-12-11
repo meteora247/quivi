@@ -115,6 +115,13 @@ class FreeImage(ImageHandlerBase):
             self.width = self.base_width
             self.height = self.base_height
         
+    def _do_flip(self) -> None:
+        self.img = self.img.flip_horizontal()
+        if self.zoomed_bmp:
+            self.resize(self.width, self.height)
+        elif sys.platform != 'win32' and not self.delay:
+            self.bmp = self.img.convert_to_wx_bitmap(wx)
+
     def paint(self, dc: wx.DC, x: int, y: int) -> None:
         if self.delay:
             log.error("paint called but image was not loaded")

@@ -181,6 +181,9 @@ class BaseCanvasController(object):
     def rotate_image(self, clockwise: int):
         self.canvas.rotate(clockwise)
 
+    def flip_image(self):
+        self.canvas.flip_horizontal()
+
     def on_program_closed(self, *, settings_lst=None):
         if self.canvas is not None:
             self.canvas.shutdown_received()
